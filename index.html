@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ayam Penyet Cabe Ijo Sultan — Kasir Web</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- ================= LAYAR LOGIN (satu-satunya halaman sebelum masuk) ================= -->
+    <div id="loginScreen" class="login-screen">
+      <div class="login-card">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">🌶️</div>
+          <div>
+            <div class="brand-name">Cabe Ijo Sultan</div>
+            <div class="brand-sub">Ayam Penyet Cabe Ijo — Aplikasi Kasir (versi web)</div>
+          </div>
+        </div>
+        <h1 class="login-title">Masuk</h1>
+        <p class="muted small login-lead">Pakai email dan kata sandi akun pemilik yang sudah dibuat di Firebase Console.</p>
+        <form id="loginForm" autocomplete="off">
+          <div class="field">
+            <label class="field-label" for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" required placeholder="nama@email.com" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="loginPassword">Kata Sandi</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <p id="loginError" class="login-error" role="alert"></p>
+          <button id="btnLogin" type="submit" class="btn btn-primary btn-block">Masuk</button>
+        </form>
+        <p class="login-note">Akun hanya dibuat oleh pemilik usaha melalui Firebase Console. Tidak ada pendaftaran dari halaman ini.</p>
+      </div>
+    </div>
+
+    <!-- ================= APLIKASI UTAMA (hanya tampil setelah login) ================= -->
+    <div id="appScreen" class="hidden">
+      <header class="app-header">
+        <div class="app-header-inner">
+          <span class="app-brand">🌶️ Cabe Ijo Sultan <span class="app-brand-sub">Kasir Web</span></span>
+          <div class="header-right">
+            <span id="userEmail" class="user-email"></span>
+            <button id="btnLogout" type="button" class="btn btn-logout">Keluar</button>
+          </div>
+        </div>
+      </header>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <div class="main-nav-inner">
+          <button type="button" class="nav-btn" data-nav="beranda"><span class="nav-ico">🏠</span>Beranda</button>
+          <button type="button" class="nav-btn" data-nav="jual"><span class="nav-ico">🛒</span>Jual</button>
+          <button type="button" class="nav-btn" data-nav="riwayat"><span class="nav-ico">🧾</span>Riwayat</button>
+          <button type="button" class="nav-btn" data-nav="laporan"><span class="nav-ico">📊</span>Laporan</button>
+          <button type="button" class="nav-btn" data-nav="katalog"><span class="nav-ico">🏷️</span>Katalog</button>
+          <button type="button" class="nav-btn" data-nav="biaya"><span class="nav-ico">💸</span>Biaya</button>
+        </div>
+      </nav>
+
+      <main>
+        <!-- BERANDA -->
+        <section class="page" data-section="beranda">
+          <div class="page-head">
+            <h1>Beranda</h1>
+            <p class="muted" id="homeDate"></p>
+          </div>
+          <div class="stat-grid">
+            <div class="card stat"><span class="stat-label">Penjualan Hari Ini</span><span class="stat-value" id="homeSales">Rp 0</span></div>
+            <div class="card stat"><span class="stat-label">Jumlah Transaksi</span><span class="stat-value" id="homeTrx">0</span></div>
+            <div class="card stat"><span class="stat-label">Pengeluaran Hari Ini</span><span class="stat-value" id="homeExp">Rp 0</span></div>
+            <div class="card stat stat-profit"><span class="stat-label">Laba Kotor</span><span class="stat-value" id="homeProfit">Rp 0</span></div>
+          </div>
+          <h2 class="section-sub">Transaksi Terakhir</h2>
+          <div id="homeRecent" class="card list"></div>
+        </section>
+
+        <!-- JUAL / KASIR -->
+        <section class="page" data-section="jual">
+          <div class="page-head">
+            <h1>Jual (Kasir)</h1>
+            <p class="muted">Ketuk produk untuk masuk keranjang, atur jumlah, lalu simpan transaksi.</p>
+          </div>
+          <div class="kasir">
+            <div class="kasir-left">
+              <h2 class="section-sub">Produk Aktif</h2>
+              <div id="productGrid" class="product-grid"></div>
+            </div>
+            <div class="card kasir-cart">
+              <h2 class="section-sub">Keranjang</h2>
+              <div id="cartItems" class="cart-items"></div>
+              <div class="cart-total"><span>Total</span><strong id="cartTotal">Rp 0</strong></div>
+              <div class="field">
+                <span class="field-label">Metode Pembayaran</span>
+                <div class="pay-options">
+                  <label class="pay-opt"><input type="radio" name="pay" value="Cash" checked /> Cash</label>
+                  <label class="pay-opt"><input type="radio" name="pay" value="QRIS" /> QRIS</label>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="saleNotes">Catatan (opsional)</label>
+                <input id="saleNotes" type="text" maxlength="200" placeholder="mis. dibungkus, tanpa sambal…" />
+              </div>
+              <button id="btnSaveSale" type="button" class="btn btn-primary btn-block">Simpan Transaksi</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIWAYAT -->
+        <section class="page" data-section="riwayat">
+          <div class="page-head">
+            <h1>Riwayat Penjualan</h1>
+            <p class="muted">Dikelompokkan per tanggal. Ketuk “Rincian” untuk melihat isi transaksi.</p>
+          </div>
+          <div id="riwayatList"></div>
+        </section>
+
+        <!-- LAPORAN -->
+        <section class="page" data-section="laporan">
+          <div class="page-head">
+            <h1>Laporan</h1>
+            <p class="muted">Pilih periode, lalu lihat ringkasan penjualan dan pengeluaran.</p>
+          </div>
+          <div class="card report-controls">
+            <div class="field">
+              <label class="field-label" for="reportPeriod">Periode</label>
+              <select id="reportPeriod">
+                <option value="today">Hari ini</option>
+                <option value="week">Minggu ini</option>
+                <option value="month">Bulan ini</option>
+                <option value="custom">Rentang tanggal…</option>
+              </select>
+            </div>
+            <div class="range-inputs" id="rangeInputs" hidden>
+              <div class="field">
+                <label class="field-label" for="rangeFrom">Dari tanggal</label>
+                <input type="date" id="rangeFrom" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rangeTo">Sampai tanggal</label>
+                <input type="date" id="rangeTo" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btnShowReport" type="button" class="btn btn-primary">Tampilkan Laporan</button>
+            </div>
+          </div>
+          <div id="reportResults"></div>
+          <div class="card report-actions">
+            <h2 class="section-sub">Ekspor &amp; Cadangan Data</h2>
+            <div class="btn-row">
+              <button id="btnExportCsv" type="button" class="btn btn-ghost">Ekspor CSV</button>
+              <button id="btnBackup" type="button" class="btn btn-ghost">Cadangkan Data (JSON)</button>
+              <button id="btnImport" type="button" class="btn btn-ghost">Pulihkan dari JSON</button>
+              <input type="file" id="importFile" accept="application/json,.json" hidden />
+            </div>
+            <p class="muted small">CSV memakai BOM UTF-8 dan diamankan dari formula injection (awalan = + - @). Cadangan JSON: saat pulih, data rusak dilewati, dokumen dengan ID sama ditimpa, dan data lain <strong>tidak</strong> dihapus.</p>
+          </div>
+        </section>
+
+        <!-- KATALOG -->
+        <section class="page" data-section="katalog">
+          <div class="page-head">
+            <h1>Katalog Produk</h1>
+            <p class="muted">Produk tidak dihapus — cukup dinonaktifkan supaya riwayat transaksi tetap terbaca.</p>
+          </div>
+          <div class="card">
+            <h2 class="section-sub" id="productFormTitle">Tambah Produk</h2>
+            <form id="productForm" class="form-grid" autocomplete="off">
+              <div class="field">
+                <label class="field-label" for="prodName">Nama Produk</label>
+                <input id="prodName" type="text" required maxlength="80" placeholder="mis. Ayam Penyet Cabe Ijo" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="prodPrice">Harga Jual (Rp)</label>
+                <input id="prodPrice" type="number" min="0" step="1" required placeholder="mis. 18000" />
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="prodSubmit">Simpan Produk</button>
+                <button type="button" class="btn btn-ghost hidden" id="prodCancel">Batal</button>
+              </div>
+            </form>
+          </div>
+          <h2 class="section-sub">Daftar Produk</h2>
+          <div id="productList"></div>
+        </section>
+
+        <!-- BIAYA -->
+        <section class="page" data-section="biaya">
+          <div class="page-head">
+            <h1>Biaya / Pengeluaran</h1>
+            <p class="muted">Catat setiap pengeluaran warung, dikelompokkan per bulan.</p>
+          </div>
+          <div class="card">
+            <h2 class="section-sub" id="expenseFormTitle">Catat Pengeluaran</h2>
+            <form id="expenseForm" class="form-grid" autocomplete="off">
+              <div class="field">
+                <label class="field-label" for="expDate">Tanggal &amp; Jam</label>
+                <input id="expDate" type="datetime-local" required />
+              </div>
+              <div class="field">
+                <label class="field-label" for="expCategory">Kategori</label>
+                <select id="expCategory">
+                  <option>Bahan Baku</option>
+                  <option>Operasional</option>
+                  <option>Transportasi</option>
+                  <option>Kemasan</option>
+                  <option>Lainnya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="expAmount">Jumlah (Rp)</label>
+                <input id="expAmount" type="number" min="1" step="1" required placeholder="mis. 50000" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="expDesc">Keterangan</label>
+                <input id="expDesc" type="text" maxlength="200" placeholder="mis. beli cabai 5 kg" />
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="expSubmit">Simpan</button>
+                <button type="button" class="btn btn-ghost hidden" id="expCancel">Batal</button>
+              </div>
+            </form>
+          </div>
+          <h2 class="section-sub">Daftar Pengeluaran</h2>
+          <div id="expenseList"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
