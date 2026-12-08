@@ -707,7 +707,7 @@ function validateBackup(data) {
         }
         out.sales.push({
           id: saleId,
-          data: { dateTime: s.dateTime, total: s.total, notes: s.notes, paymentMethod: s.paymentMethod },
+          data: { dateTime: s.dateTime, total: s.total, notes: s.notes, paymentMethod: s.paymentMethod, ...displayFields(s.dateTime), jumlahItem: items.reduce((a, it) => a + it.data.quantity, 0), ringkasan: items.map((it) => `${it.data.productName} x${it.data.quantity}`).join(', ') },
           items
         });
       } else out.skipped++;
@@ -716,7 +716,7 @@ function validateBackup(data) {
   if (data && Array.isArray(data.expenses)) {
     for (const e of data.expenses) {
       if (e && isNum(e.dateTime) && EXPENSE_CATEGORIES.includes(e.category) && isNum(e.amount) && e.amount > 0 && isStr(e.description)) {
-        out.expenses.push({ id: idOf(e.id), data: { dateTime: e.dateTime, category: e.category, amount: e.amount, description: e.description } });
+        out.expenses.push({ id: idOf(e.id), data: { dateTime: e.dateTime, category: e.category, amount: e.amount, description: e.description, ...displayFields(e.dateTime) } });
       } else out.skipped++;
     }
   }
